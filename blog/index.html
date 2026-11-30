@@ -43,6 +43,7 @@
     .post:hover h2{color:var(--cyan)}
     .post p{margin:0;font-size:13px;color:#9eacd8;line-height:1.7}
     .post-read{display:inline-flex;align-items:center;gap:6px;margin-top:14px;font-size:11px;font-weight:700;color:var(--pink)}
+    .post-img{width:100%;border-radius:12px;border:1px solid rgba(0,229,255,.12);margin-bottom:14px;display:block}
     .foot{padding:30px 0 38px;text-align:center;color:#8d9bc5;font-size:11px;border-top:1px solid rgba(0,229,255,.1)}
     .foot a{color:var(--cyan)}
     @media(max-width:620px){.wrap{width:calc(100% - 28px)}.hero{padding:48px 0 36px}.post{padding:22px 20px}.post h2{font-size:22px}}
@@ -68,6 +69,7 @@
     </div>
     <div class="posts">
       <a class="post" href="/blog/building-a-navigable-universe" data-cats="ai-engineering engineering">
+        <img class="post-img" src="/blog/universe-transit-card.png" alt="Universe viewer showing Jupiter transit card and solar system" loading="lazy">
         <div class="post-meta">
           <span class="post-tag">Three.js &middot; Product &middot; AI</span>
           <span class="post-date">November 2026</span>
@@ -77,6 +79,7 @@
         <span class="post-read">Read &rarr;</span>
       </a>
       <a class="post" href="/blog/building-a-3d-sky-map" data-cats="ai-engineering engineering">
+        <img class="post-img" src="/blog/star-map-interface.png" alt="3D sky map interface showing constellations and planets" loading="lazy">
         <div class="post-meta">
           <span class="post-tag">WebGL · Astronomy · Engineering</span>
           <span class="post-date">November 2026</span>

@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>I built a navigable 3D universe with 107 clickable objects | Floryne Pierson</title>
+  <meta name="description" content="From the solar system to the Big Bang: how I built a Three.js universe viewer with real astronomical data, astrology info cards, and a freemium paywall. Product decisions, technical choices, and what I'd do differently.">
+  <link rel="canonical" href="https://florynepierson.com/blog/building-a-navigable-universe">
+  <link rel="icon" type="image/svg+xml" href="/portfolio/assets/portfolio-favicon.svg">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="I built a navigable 3D universe with 107 clickable objects">
+  <meta property="og:description" content="From the solar system to the Big Bang: a Three.js universe viewer with real astronomical data, info cards, and a freemium paywall.">
+  <meta property="og:url" content="https://florynepierson.com/blog/building-a-navigable-universe">
+  <meta name="theme-color" content="#080b1d">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{--paper:#080b1d;--berry:#625bff;--pink:#fa4fc8;--cyan:#00e5ff;--muted:#c3c9ec}
+    *{box-sizing:border-box}html{scroll-behavior:smooth}
+    body{margin:0;background-color:var(--paper);background-image:radial-gradient(ellipse at 8% 5%,rgba(91,72,255,.4),transparent 35%),radial-gradient(ellipse at 94% 24%,rgba(0,217,255,.18),transparent 31%);background-attachment:fixed;color:#c3c9ec;font:16px/1.8 'Plus Jakarta Sans',sans-serif}
+    a{color:var(--cyan);text-decoration:none}.wrap{width:min(680px,calc(100% - 44px));margin:auto}
+    .top{display:flex;justify-content:space-between;align-items:center;padding:24px 0;font-size:13px;position:sticky;top:0;z-index:500;background:rgba(8,11,29,.88);backdrop-filter:blur(16px);border-bottom:1px solid rgba(0,229,255,.16);width:100vw;margin-left:calc(50% - 50vw);padding-inline:max(22px,calc((100vw - 680px)/2))}
+    .brand{font-weight:700;color:#f6f4ff;letter-spacing:.02em;text-decoration:none}.brand:after{content:' \2723';color:var(--cyan)}
+    .top nav{display:flex;gap:24px}.top nav a{color:#c5cef7}.top nav a:hover{color:var(--cyan)}
+    .article{padding:56px 0 80px}
+    .article-meta{display:flex;align-items:center;gap:12px;margin-bottom:22px}
+    .tag{display:inline-block;padding:3px 10px;border-radius:999px;border:1px solid rgba(0,229,255,.35);color:var(--cyan);font-size:9px;font-weight:700;letter-spacing:.1em;text-transform:uppercase}
+    .date{font-size:11px;color:#8d9bc5}
+    h1{font:500 clamp(36px,5vw,52px)/1.08 'Cormorant Garamond',serif;color:#fff;margin:0 0 20px}
+    .lede{font-size:17px;color:#dbe5ff;line-height:1.7;border-left:3px solid var(--cyan);padding-left:20px;margin:0 0 40px}
+    h2{font:600 28px/1.15 'Cormorant Garamond',serif;color:#fff;margin:40px 0 14px}
+    p{margin:0 0 20px;color:#c3c9ec}
+    code{font-family:monospace;font-size:.88em;background:rgba(0,229,255,.08);border:1px solid rgba(0,229,255,.18);border-radius:5px;padding:2px 7px;color:#a8f0f0}
+    pre{background:rgba(5,11,32,.8);border:1px solid rgba(0,229,255,.2);border-radius:14px;padding:22px 24px;overflow-x:auto;margin:0 0 24px}
+    pre code{background:none;border:none;padding:0;color:#cce8ff;font-size:13px;line-height:1.7}
+    .callout{padding:18px 22px;border-left:3px solid var(--pink);border-radius:0 12px 12px 0;background:rgba(250,79,200,.07);margin:0 0 24px}
+    .callout p{margin:0;color:#f0cce8;font-size:14px}
+    .callout strong{color:#fa4fc8}
+    table{width:100%;border-collapse:collapse;margin:0 0 24px;font-size:13px}
+    th{text-align:left;padding:10px 14px;border-bottom:1px solid rgba(0,229,255,.25);color:#00e5ff;font-weight:600;font-size:11px;letter-spacing:.06em;text-transform:uppercase}
+    td{padding:10px 14px;border-bottom:1px solid rgba(0,229,255,.08);color:#c3c9ec}
+    tr:last-child td{border-bottom:none}
+    ul,ol{padding-left:22px;margin:0 0 20px}li{margin-bottom:6px}
+    .foot{padding:30px 0 38px;text-align:center;color:#8d9bc5;font-size:11px;border-top:1px solid rgba(0,229,255,.1)}
+    .back{display:inline-flex;align-items:center;gap:6px;color:#8d9bc5;font-size:12px;margin-bottom:28px}
+    .back:hover{color:var(--cyan)}
+    figure{margin:0 0 28px}
+    figure img{width:100%;border-radius:14px;border:1px solid rgba(0,229,255,.18);display:block}
+    figcaption{font-size:11px;color:#6d7ba8;margin-top:10px;text-align:center}
+    @media(max-width:620px){.wrap{width:calc(100% - 28px)}.article{padding:40px 0 60px}h1{font-size:34px}.lede{font-size:15px}}
+  </style>
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="/">Floryne Pierson</a>
+    <nav><a href="/portfolio">Portfolio</a><a href="/blog">Blog</a><a href="mailto:hello@florynepierson.com">Contact</a></nav>
+  </header>
+  <main class="wrap">
+    <article class="article">
+      <a class="back" href="/blog">&larr; All posts</a>
+      <div class="article-meta">
+        <span class="tag">Three.js &middot; Product &middot; AI</span>
+        <span class="date">November 2026</span>
+      </div>
+
+      <h1>I built a navigable 3D universe with 107 clickable objects</h1>
+
+      <p class="lede">From the planets to the Big Bang, every object in my universe viewer has an info card you can click. Here's why I built it, how it works, and what it taught me about building products people actually want to pay for.</p>
+
+      <h2>The problem: a sky map that stopped at the solar system</h2>
+
+      <p>I already had a working 3D sky map. You could enter a birth date and location, see the real sky above that place and moment, and read a personalized natal chart. But the moment you zoomed out past Neptune, the experience died. You could see the Milky Way, Andromeda, distant superclusters, but clicking them did nothing. They were decoration.</p>
+
+      <p>The data was there. I had galaxies rendered as particle systems, nebulae as sprites, constellation lines drawn from real stellar distances. What I didn't have was the bridge between "that glowing thing" and "here's what it is and why it matters."</p>
+
+      <h2>107 info cards, two languages, two perspectives</h2>
+
+      <p>Every object in the scene now has a card with two sections: an astronomical description (what it physically is) and an astrological interpretation (what it symbolically means). Both in French and English.</p>
+
+      <p>The taxonomy:</p>
+      <ul>
+        <li><strong>11 planets</strong> (Sun through Pluto, including Moon and Earth)</li>
+        <li><strong>20 constellations</strong> (12 zodiac + 8 famous ones like Orion, Cassiopeia)</li>
+        <li><strong>10 nebulae</strong> (Orion, Carina, Eagle, Horsehead...)</li>
+        <li><strong>24 galaxies</strong> (from Andromeda to dwarf satellites being absorbed by the Milky Way)</li>
+        <li><strong>42 other objects</strong>: named stars, globular clusters, superclusters, the galactic center, cosmic epochs (Dark Ages, Reionization, Big Bang), and invisible phenomena (dark matter halo, Van Allen belts, the heliopause)</li>
+      </ul>
+
+      <p>Writing the astrological interpretation for a supercluster or the Cosmic Microwave Background is not something you find in any astrology textbook. These are modern, contemplative interpretations: what does the Bootes Void symbolize? What does it mean that 85% of the mass holding our galaxy together is invisible? I treated them as philosophical mirrors, not predictions.</p>
+
+      <h2>The click detection problem</h2>
+
+      <p>Three.js raycasting works well for meshes with geometry. Click a planet sphere, get a hit. But most deep-space objects are point clouds (thousands of particles forming a galaxy shape) or tiny label sprites. The raycaster either misses them entirely or returns a particle hit with no useful identity.</p>
+
+      <p>My solution: screen-space projection. On every click, I project all tagged labels onto 2D screen coordinates and find the nearest one within 150 pixels of the cursor. If it has an <code>objectKey</code>, I show the card. This bypasses the raycaster entirely for deep-space objects and feels much more natural. You click near a label, you get the card.</p>
+
+      <pre><code>function findNearestScreenLabel(pixelX, pixelY, maxPx) {
+  let best = null, bestDist = maxPx;
+  for (const lbl of allLabels) {
+    if (!lbl.userData.objectKey || !lbl.visible) continue;
+    const v = lbl.position.clone().project(camera);
+    if (v.z > 1) continue; // behind camera
+    const sx = (v.x + 1) * halfWidth;
+    const sy = (-v.y + 1) * halfHeight;
+    const d = Math.hypot(sx - pixelX, sy - pixelY);
+    if (d < bestDist) { bestDist = d; best = lbl; }
+  }
+  return best;
+}</code></pre>
+
+      <p>The priority chain: planet mesh hit > screen-space label > distance-based region (asteroid belt, Kuiper belt) > fly to click point. Planets always win.</p>
+
+      <h2>The product decision: what's free, what's paid</h2>
+
+      <p>This was the harder question. I had a complete natal chart engine: Sun, Moon, Mercury, Venus, Mars, Jupiter, Saturn, Ascendant, Midheaven, and North Node in sign, plus 24 life transits from childhood to age 95. All personalized. All written in both languages.</p>
+
+      <div class="callout">
+        <p><strong>The instinct was to gate everything.</strong> Blur all natal texts, blur all transits, charge upfront. But that's the wrong order. You can't sell what people haven't experienced.</p>
+      </div>
+
+      <p>The split I landed on:</p>
+
+      <table>
+        <tr><th>Free</th><th>Paid</th></tr>
+        <tr><td>Full natal chart (all 10 placements, readable)</td><td>20+ adult life transits</td></tr>
+        <tr><td>3D universe + 107 clickable objects</td><td>Saturn return, midlife crisis, Jupiter cycles</td></tr>
+        <tr><td>Childhood transits (before age 18)</td><td>AI-generated report (Wooly)</td></tr>
+      </table>
+
+      <p>The natal chart is the hook. It's deeply personal, immediately resonant, and shows the quality of the writing. The transits are the ongoing value: "what's coming in my life." You read your natal chart, recognize yourself, see the timeline of your life with intriguing locked cards at age 29, 37, 42... and want to know what happens next.</p>
+
+      <h2>The transit system</h2>
+
+      <p>Each transit is a real astronomical event computed from the user's birth date. The first Saturn return happens at exactly 29.5 years. The Uranus opposition at 42. The North Node returns every 18.6 years. These aren't generic horoscopes. They are personalized descriptions that reference your natal sign for each planet.</p>
+
+      <p>The timeline covers 24 events across a full life, from the first Jupiter opposition at age 6 (entering school, the world expanding beyond family) to the third Saturn return at 88 (a cosmic honor, the transit of accomplished mastery). Each one is a full paragraph of interpretation, with duration, affected life domains (career, love, spirituality, karma), and no health predictions.</p>
+
+      <h2>What I learned</h2>
+
+      <p><strong>Astronomy and astrology are not enemies.</strong> The same person who wants to know that Betelgeuse is a red supergiant 700 light-years away also wants to know that it sits at 29 degrees Gemini and symbolizes success through individual effort. Putting both on the same card, without pretending one invalidates the other, is a product decision most competitors don't make.</p>
+
+      <p><strong>The freemium gate matters more than the feature list.</strong> A locked feature nobody has tasted is invisible. A free feature that makes people say "I want more of this" is a sales engine. The natal chart is free because it's the best ad for the transits.</p>
+
+      <p><strong>Screen-space detection beats raycasting for label-heavy scenes.</strong> If your 3D scene has hundreds of text labels, don't fight the raycaster. Project to 2D and find the nearest neighbor. It's simpler, more reliable, and the user doesn't care how you found the click target.</p>
+
+      <p><strong>Writing 107 bilingual info cards with two perspectives each is not a weekend project.</strong> But it's the kind of content moat that's very hard to replicate. Every card exists because someone decided that the Helix Nebula deserves to be called the Eye of God and that the Dark Matter Halo represents "the invisible 85% that holds everything together." That's editorial judgment, not automation.</p>
+
+      <div class="callout">
+        <p><strong>The universe viewer is live at <a href="https://www.magicalchart.com/star-map">magicalchart.com/star-map</a>.</strong> Enter a birth date and location, switch to the solar system view, and zoom out. Click anything.</p>
+      </div>
+
+    </article>
+  </main>
+  <footer class="foot">
+    <p>&copy; 2026 Floryne Pierson &middot; <a href="/">florynepierson.com</a></p>
+  </footer>
+</body>
+</html>

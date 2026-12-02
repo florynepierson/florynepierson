@@ -39,7 +39,16 @@
   nav.scrolled .logo{color:var(--navy);}
   nav.scrolled .nav-links{color:var(--ink);}
   nav.scrolled .nav-phone{color:var(--navy);}
-  @media(max-width:880px){.nav-links,.nav-phone{display:none;}}
+  .burger{display:none;background:none;border:none;cursor:pointer;padding:6px;}
+  .burger svg{display:block;}
+  .burger line{stroke:#fff;stroke-width:2;stroke-linecap:round;transition:.3s;}
+  nav.scrolled .burger line{stroke:var(--ink);}
+  @media(max-width:880px){
+    .nav-links,.nav-phone{display:none;}
+    .burger{display:block;}
+    .nav-links.open{display:flex;flex-direction:column;position:absolute;top:100%;left:0;right:0;background:rgba(255,255,255,.98);padding:20px 26px 26px;gap:18px;color:var(--ink);box-shadow:0 12px 30px rgba(0,0,0,.12);}
+    .nav-links.open a::after{display:none;}
+  }
 
   .hero{position:relative;height:100vh;min-height:640px;display:flex;align-items:center;color:#fff;overflow:hidden;}
   .hero .bg{position:absolute;inset:0;background:url('/metz.jpg') center/cover;animation:kb 26s ease-in-out infinite alternate;}
@@ -191,6 +200,9 @@
     <div class="nav-cta">
       <span class="nav-phone">06 31 72 46 96</span>
       <a href="#contact" class="btn">Estimer mon bien</a>
+      <button class="burger" id="burger" aria-label="Menu">
+        <svg width="26" height="26" viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
     </div>
   </div></nav>
 
@@ -371,6 +383,9 @@
   <script>
     var nav=document.getElementById('nav');
     window.addEventListener('scroll',function(){ nav.classList.toggle('scrolled', window.scrollY>60); });
+    var burger=document.getElementById('burger'),navLinks=document.querySelector('.nav-links');
+    burger.onclick=function(){navLinks.classList.toggle('open');};
+    navLinks.querySelectorAll('a').forEach(function(a){a.addEventListener('click',function(){navLinks.classList.remove('open');});});
     var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}});},{threshold:.15});
     document.querySelectorAll('.reveal').forEach(function(el){io.observe(el);});
     var counted=false;

@@ -410,27 +410,34 @@
       {label:'Pagny-sur-Moselle',go:function(){lead.secteur='Pagny-sur-Moselle';contact();}},
       {label:'Autre secteur',go:function(){lead.secteur='autre secteur';contact();}}
     ]);}
-    function contact(){var r=[lead.type];if(lead.budget)r.push(lead.budget);if(lead.secteur)r.push(lead.secteur);say('Parfait, je récapitule : '+r.join(' · ')+'. Laissez-moi votre prénom et un numéro, un conseiller vous recontacte avec les biens qui correspondent 🙂');setTimeout(function(){awaitingContact=true;input.focus();},600);}
-    function openPanel(){if(!panel.classList.contains('open')){panel.classList.add('open');}if(!greeted){greeted=true;bub("Bonjour 👋 Je suis l'assistant de JPS Concept. Que puis-je faire pour vous ?",'bot');menu();}input.focus();}
-    btn.onclick=function(){if(panel.classList.contains('open')){panel.classList.remove('open');}else{openPanel();}};
-    function prenomFrom(t){var w=t.match(/[A-Za-zÀ-ÖØ-öø-ÿ''\-]{2,}/g)||[];var stop=['je','mon','ma','mes','bonjour','salut','coucou','voici','oui','non','cest','est','appelle','prenom','numero','tel','téléphone','telephone','portable','le','la','moi','au','et','svp','merci'];for(var k=0;k<w.length;k++){if(stop.indexOf(w[k].toLowerCase())===-1)return w[k].charAt(0).toUpperCase()+w[k].slice(1).toLowerCase();}return '';}
-    function sendLead(contact,source){
+    var step='',leadName='',leadContact='';
+    function contact(){var r=[lead.type];if(lead.budget)r.push(lead.budget);if(lead.secteur)r.push(lead.secteur);say("Parfait, je recapitule : "+r.join(" · ")+". Pour qu'un conseiller vous recontacte, quel est votre prenom ?");setTimeout(function(){step='name';input.placeholder='Votre prenom';input.focus();},600);}
+    function contactCard(){say("Excellent choix ! Ce bien est disponible. Pour organiser une visite, quel est votre prenom ?");setTimeout(function(){step='name';input.placeholder='Votre prenom';input.focus();},700);}
+    function isPhone(t){return /[\d]{6,}/.test(t.replace(/[\s\.\-\(\)\+]/g,''));}
+    function isEmail(t){return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(t.trim());}
+    function sendLead(source){
       var data=new FormData();
+      data.append('Prenom',leadName);
+      data.append('Contact',leadContact);
       data.append('Projet',lead.type||'-');
       data.append('Budget',lead.budget||'-');
       data.append('Secteur',lead.secteur||'-');
-      data.append('Contact',contact);
       data.append('Source',source||'assistant');
-      data.append('_subject','Nouveau prospect JPS — '+lead.type+' — '+(prenomFrom(contact)||'visiteur'));
+      data.append('_subject','Nouveau prospect JPS — '+lead.type+' — '+leadName);
       data.append('_template','table');
       fetch('https://formsubmit.co/ajax/hello@florynepierson.com',{method:'POST',body:data})
         .then(function(r){return r.json();})
-        .then(function(j){console.log('Lead envoyé',j);})
+        .then(function(j){console.log('Lead envoye',j);})
         .catch(function(e){console.error('Erreur envoi lead',e);});
     }
-    function ask(){var t=input.value.trim();if(!t)return;input.value='';bub(t,'me');if(awaitingContact){awaitingContact=false;var p=prenomFrom(t);sendLead(t,'assistant');say("Merci"+(p?" "+p:"")+" ✅ C'est bien noté, un conseiller de JPS Concept vous recontacte très vite. Excellente journée !");}else{say("Je vous guide en un clic 🙂 Choisissez ci-dessous :");menu();}}
+    function openPanel(){if(!panel.classList.contains('open')){panel.classList.add('open');}if(!greeted){greeted=true;bub("Bonjour ! Je suis l'assistant de JPS Concept. Que puis-je faire pour vous ?",'bot');menu();}input.focus();}
+    btn.onclick=function(){if(panel.classList.contains('open')){panel.classList.remove('open');}else{openPanel();}};
+    function ask(){var t=input.value.trim();if(!t)return;input.value='';bub(t,'me');
+      if(step==='name'){leadName=t.charAt(0).toUpperCase()+t.slice(1);step='contact';input.placeholder='Telephone ou email';say("Merci "+leadName+" ! Et votre numero de telephone ou votre email ?");input.focus();return;}
+      if(step==='contact'){if(!isPhone(t)&&!isEmail(t)){say("Je n'ai pas reconnu de numero ni d'email. Pouvez-vous reessayer ?");input.focus();return;}leadContact=t;step='';input.placeholder='Une question ? Un projet ?';sendLead('assistant');say("Merci "+leadName+" ! C'est bien note, un conseiller de JPS Concept vous recontacte tres vite. Excellente journee !");return;}
+      say("Je vous guide en un clic. Choisissez ci-dessous :");menu();}
     sendB.onclick=ask;input.addEventListener('keydown',function(e){if(e.key==='Enter')ask();});
-    document.querySelectorAll('.card[data-msg]').forEach(function(c){c.addEventListener('click',function(){var m=c.getAttribute('data-msg');openPanel();setTimeout(function(){clearChips();bub(m,'me');say('Excellent choix 👍 Ce bien est disponible. Laissez-moi votre prénom et un numéro, un conseiller vous recontacte rapidement pour une visite.');setTimeout(function(){awaitingContact=true;input.focus();},700);},greeted?80:500);});});
+    document.querySelectorAll('.card[data-msg]').forEach(function(c){c.addEventListener('click',function(){var m=c.getAttribute('data-msg');openPanel();setTimeout(function(){clearChips();bub(m,'me');contactCard();},greeted?80:500);});});
     var cf=document.getElementById('cform');if(cf){cf.addEventListener('submit',function(e){e.preventDefault();
       var fd=new FormData(cf);
       fd.append('_subject','Nouveau contact JPS — '+(fd.get('nom')||'visiteur'));
